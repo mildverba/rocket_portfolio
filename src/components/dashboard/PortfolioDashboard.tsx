@@ -460,17 +460,17 @@ return (
                         <td className="px-4 py-6 text-right">
                           <span className="text-sm font-extrabold text-[#111827] tabular-nums">{asset.shares.toLocaleString()}</span>
                         </td>
-                        <td className="px-4 py-6 text-right font-mono text-xs text-slate-500 font-medium tabular-nums">
+                        <td className="px-4 py-6 text-right font-mono text-xs text-[#111827] font-extrabold tabular-nums">
                           €{asset.avgPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                         </td>
-                        <td className="px-4 py-6 text-right font-mono text-xs text-slate-500 font-medium tabular-nums">
+                        <td className="px-4 py-6 text-right font-mono text-xs text-[#111827] font-extrabold tabular-nums">
                           €{asset.currentPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                         </td>
                         <td className="px-4 py-6 text-right">
-                          <span className="text-base font-medium text-slate-500 tabular-nums">€{value.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                          <span className="text-base font-extrabold text-[#111827] tabular-nums">€{value.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                         </td>
                         <td className="px-4 py-6 text-right">
-                          <div className={`text-sm font-medium flex flex-col items-end ${pnl >= 0 ? "text-green-600/80" : "text-red-500/80"}`}>
+                          <div className={`text-sm font-extrabold flex flex-col items-end ${pnl >= 0 ? "text-green-600" : "text-red-500"}`}>
                             <span>{pnl >= 0 ? "+" : ""}€{Math.abs(pnl).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                             <span className="text-[11px] opacity-80 mt-1">{pnl >= 0 ? "+" : ""}{pnlPerc.toFixed(1)}%</span>
                           </div>
@@ -480,17 +480,17 @@ return (
                             {TICKER_DESCRIPTIONS[asset.ticker.split(".")[0].split(":")[0].toUpperCase()] || "—"}
                           </span>
                         </td>
-                        <td className="px-4 py-6 text-right font-mono text-xs text-[#111827] font-extrabold tabular-nums">
+                        <td className="px-4 py-6 text-right font-mono text-xs text-slate-500 font-medium tabular-nums">
                           ${avgPriceUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                         </td>
-                        <td className="px-4 py-6 text-right font-mono text-xs text-[#111827] font-extrabold tabular-nums">
+                        <td className="px-4 py-6 text-right font-mono text-xs text-slate-500 font-medium tabular-nums">
                           ${asset.currentPriceUsd?.toLocaleString(undefined, { minimumFractionDigits: 2 }) || "-"}
                         </td>
                         <td className="px-4 py-6 text-right">
-                          <span className="text-base font-extrabold text-[#111827] tabular-nums">${valueUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                          <span className="text-base font-medium text-slate-500 tabular-nums">${valueUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                         </td>
                         <td className="px-4 py-6 text-right pr-10">
-                          <div className={`text-sm font-extrabold flex flex-col items-end ${pnl >= 0 ? "text-green-600" : "text-red-500"}`}>
+                          <div className={`text-sm font-medium flex flex-col items-end ${pnl >= 0 ? "text-green-600/80" : "text-red-500/80"}`}>
                             <span>{pnl >= 0 ? "+" : ""}${Math.abs(pnlUsd).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                             <span className="text-[11px] opacity-80 mt-1">{pnl >= 0 ? "+" : ""}{pnlPerc.toFixed(1)}%</span>
                           </div>
