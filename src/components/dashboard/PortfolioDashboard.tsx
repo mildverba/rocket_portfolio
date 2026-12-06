@@ -13,6 +13,36 @@ import { MmfWidget } from "./MmfWidget";
 
 const CRYPTO_COLORS = ["#A855F7", "#fbbf24", "#94a3b8"];
 
+const TICKER_DESCRIPTIONS: Record<string, string> = {
+  // Core ETF
+  IWDA: "iShares Core MSCI World — ETF на акции развитых рынков мира (США, Европа, Япония, Австралия). Охватывает более 1 600 компаний. Основа портфеля.",
+  EMIM: "iShares Core MSCI EM IMI — ETF на акции развивающихся рынков (Китай, Индия, Тайвань, Бразилия, ЮАР). Дополняет IWDA экспозицией на EM.",
+  // Technology / Growth / Fintech
+  AMZN: "Amazon.com — крупнейший в мире маркетплейс и облачная платформа AWS. Лидер в e-commerce, облачных вычислениях и AI-сервисах.",
+  GEN: "Gen Digital (Norton, Avast, LifeLock) — кибербезопасность для потребителей: антивирусы, VPN, мониторинг утечек данных. Стабильный cash-flow бизнес.",
+  PLTR: "Palantir Technologies — платформы для анализа данных и AI для правительства и бизнеса (Gotham, Foundry, AIP). Прямая ставка на AI-программное обеспечение.",
+  SOFI: "SoFi Technologies — цифровой банк и финтех: студенческие и потребительские кредиты, инвестиции, страхование. Полноценный банковский лайсенс в США.",
+  IEVD: "iShares Electric Vehicles and Driving Technology ETF — экспозиция на производителей электромобилей, аккумуляторов и технологий автономного вождения.",
+  // AI Infra / Energy / Nuclear
+  VST: "Vistra Corp — крупнейший независимый генератор электроэнергии в США (газ, уголь, ядерная). Ключевой поставщик энергии для дата-центров и AI.",
+  URNU: "Sprott Uranium Miners UCITS ETF — широкая экспозиция на добытчиков урана по всему миру (Cameco, Kazatomprom и др.). Ставка на рост ядерной энергетики.",
+  CBUX: "iShares Global Infrastructure UCITS ETF — электросети, трубопроводы, аэропорты, транспортные компании по всему миру. Диверсификация в реальные активы.",
+  XE: "NuScale Power / advanced nuclear — разработчик малых модульных реакторов (SMR). Спекулятивная ставка на следующее поколение атомной энергетики.",
+  VIST: "Vista Oil & Gas — аргентинская нефтегазовая компания с добычей в сланцевом бассейне Vaca Muerta. Быстрорастущий независимый производитель.",
+  SEC0: "iShares MSCI Global Semiconductors UCITS ETF — широкая экспозиция на мировую полупроводниковую отрасль: чипы, оборудование для производства, фабрики.",
+  // Commodities / Metals
+  COPX: "Global X Copper Miners ETF — акции ведущих мировых производителей меди. Долгосрочная ставка на дефицит металла при электрификации экономики.",
+  ISLNL: "iShares Physical Silver ETC — прямое владение физическим серебром в хранилищах. Защита от инфляции и игра на промышленном спросе на металл.",
+  SILG: "Xtrackers Physical Silver ETC — физическое серебро без кредитного плеча. Более левериджированная ставка на серебро через горнодобывающие компании.",
+  // Bonds + Cash-like
+  AGGH: "iShares Core Global Aggregate Bond UCITS ETF — глобальные государственные и корпоративные облигации. Диверсифицированный стабилизатор портфеля.",
+  IBTE: "iShares $ Treasury Bond 1-3yr UCITS ETF EUR Hedged — короткие казначейские облигации США с валютным хеджем к евро. Минимальный процентный риск.",
+  XEON: "Xtrackers EUR Overnight Rate Swap UCITS ETF — инструмент денежного рынка в евро (ставка ESTR). Аналог кэша с текущей доходностью overnight.",
+  // High-beta stocks
+  BMNR: "Bitmine Immersion Technologies — компания по майнингу криптовалюты с иммерсионным охлаждением. High-beta экспозиция, связанная с ценой Ethereum.",
+  BTDR: "Bitdeer Technologies — майнинг биткоина и AI-облачные вычисления на базе собственных дата-центров. Комбинация BTC-цикла и AI-инфраструктуры.",
+};
+
 import { fetchPortfolioData } from "@/actions/sheets";
 
 export function PortfolioDashboard({ 
@@ -369,7 +399,8 @@ return (
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Market Value (USD)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Total P&L (EUR)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Total P&L (USD)</th>
-                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest pr-10">Company Name</th>
+                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest">Company Name</th>
+                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest pr-10">Описание</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -422,8 +453,13 @@ return (
                             <span className="text-[11px] opacity-80 mt-1">{pnl >= 0 ? "+" : ""}{pnlPerc.toFixed(1)}%</span>
                           </div>
                         </td>
+                        <td className="px-4 py-6">
+                          <span className="text-sm font-medium text-slate-500 block tracking-tight">{asset.name || asset.ticker}</span>
+                        </td>
                         <td className="px-4 py-6 pr-10">
-                          <span className="text-sm font-medium text-slate-500 max-w-[220px] truncate block tracking-tight">{asset.name || asset.ticker}</span>
+                          <span className="text-xs text-slate-400 leading-relaxed block max-w-[320px]">
+                            {TICKER_DESCRIPTIONS[asset.ticker.split(".")[0].split(":")[0].toUpperCase()] || "—"}
+                          </span>
                         </td>
                       </tr>
                     );

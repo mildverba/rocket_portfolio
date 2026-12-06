@@ -15,12 +15,11 @@ const EXPECTED_SECTORS = [
   {
     emoji: "💻",
     name: "Technology / Growth / Fintech",
-    target: 27,
+    target: 20,
     tickers: [
-      { ticker: "AMZN", desc: "", target: 10.5, why: "AWS, AI, cloud, e-commerce; крупная quality-growth позиция", risk: "Высокий CAPEX, valuation, tech-cycle" },
-      { ticker: "GEN", desc: "", target: 7, why: "Cybersecurity / consumer security, cash-flow business", risk: "Концентрация в одной компании" },
-      { ticker: "PLTR", desc: "", target: 5, why: "Прямая ставка на AI software/data platforms", risk: "Высокая оценка и волатильность" },
-      { ticker: "SOFI", desc: "", target: 3, why: "Fintech / digital banking growth", risk: "Кредитный цикл, ставки, конкуренция" },
+      { ticker: "AMZN", desc: "e-commerce / AWS / AI cloud", target: 10.5, why: "AWS, AI, cloud, e-commerce; крупная quality-growth позиция", risk: "Высокий CAPEX, valuation, tech-cycle" },
+      { ticker: "PLTR", desc: "AI software / data platforms", target: 5, why: "Прямая ставка на AI software/data platforms", risk: "Высокая оценка и волатильность" },
+      { ticker: "SOFI", desc: "digital bank / fintech", target: 3, why: "Fintech / digital banking growth", risk: "Кредитный цикл, ставки, конкуренция" },
       { ticker: "IEVD", desc: "electro cars", target: 1.5, why: "Отдельная ставка на EV/electrification", risk: "Узкая theme, цикличность авто" },
     ],
   },
@@ -45,16 +44,6 @@ const EXPECTED_SECTORS = [
       { ticker: "COPX", desc: "copper miners", target: 4, why: "Долгосрочная ставка на дефицит меди/electrification", risk: "Mining-cycle, copper price" },
       { ticker: "ISLNL", desc: "silver exposure", target: 1.5, why: "Прямая exposure к серебру", risk: "Очень волатильный металл" },
       { ticker: "SILG", desc: "silver miners", target: 0.5, why: "Более leveraged ставка на серебро через miners", risk: "Риск компаний + серебра одновременно" },
-    ],
-  },
-  {
-    emoji: "🛡️",
-    name: "Bonds + Cash-like",
-    target: 10,
-    tickers: [
-      { ticker: "AGGH", desc: "global bonds", target: 3, why: "Глобальный bond stabilizer, более длинная duration", risk: "Может падать при росте ставок" },
-      { ticker: "IBTE", desc: "US Treasuries 1–3Y EUR Hedged", target: 3, why: "Короткие US Treasuries, меньше duration risk", risk: "Доходность снизится при снижении ставок" },
-      { ticker: "XEON", desc: "cash-like EUR (money-market)", target: 4, why: "Почти cash: резерв для коррекций и ребалансировки", risk: "Низкий expected return при низких ставках" },
     ],
   },
   {
@@ -183,36 +172,32 @@ interface Props {
 
 export function SectorAllocation({ allAssets, loading }: Props) {
   const stocks = allAssets.filter((a) => a.group !== "Crypto");
-  // Normalise to stocks-only % using portfolioPercent from API
-  // (API already picks sheet price as fallback when Yahoo fails)
   const stocksTotalPct = stocks.reduce((acc, a) => acc + (a.portfolioPercent || 0), 0);
 
   const tickerPct: Record<string, number> = {};
-  const tickerPresent = new Set<string>();
+  const tickerSector: Record<string, string> = {};
   stocks.forEach((a) => {
     const key = normalizeTicker(a.ticker);
-    tickerPresent.add(key);
     const pct = stocksTotalPct > 0 ? ((a.portfolioPercent || 0) / stocksTotalPct) * 100 : 0;
     tickerPct[key] = (tickerPct[key] || 0) + pct;
+    tickerSector[key] = a.sector?.trim() || "Other";
   });
 
-  const actualSectors = EXPECTED_SECTORS.map((sector) => {
-    const sectorPct = sector.tickers.reduce(
-      (acc, t) => acc + (tickerPct[t.ticker] || 0),
-      0
-    );
-    const sectorPresent = sector.tickers.some((t) => tickerPresent.has(t.ticker));
-    return {
-      ...sector,
-      actualPct: sectorPct,
-      sectorPresent,
-      tickers: sector.tickers.map((t) => ({
-        ...t,
-        inPortfolio: tickerPresent.has(t.ticker),
-        actualPct: tickerPct[t.ticker] || 0,
-      })),
-    };
+  // Actual sectors — built from real portfolio data, not from EXPECTED_SECTORS
+  const sectorMap: Record<string, { pct: number; tickers: { ticker: string; pct: number }[] }> = {};
+  Object.entries(tickerPct).forEach(([ticker, pct]) => {
+    const sector = tickerSector[ticker] || "Other";
+    if (!sectorMap[sector]) sectorMap[sector] = { pct: 0, tickers: [] };
+    sectorMap[sector].pct += pct;
+    sectorMap[sector].tickers.push({ ticker, pct });
   });
+  const actualPortfolioSectors = Object.entries(sectorMap)
+    .sort((a, b) => b[1].pct - a[1].pct)
+    .map(([name, data]) => ({
+      name,
+      pct: data.pct,
+      tickers: data.tickers.sort((a, b) => b.pct - a.pct),
+    }));
 
   if (loading) {
     return (
@@ -286,36 +271,31 @@ export function SectorAllocation({ allAssets, loading }: Props) {
           Actual
         </h3>
         <div className="space-y-4">
-          {actualSectors.map((sector) => (
+          {actualPortfolioSectors.map((sector) => (
             <div
               key={sector.name}
               className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm"
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="font-black text-[#111827] text-sm tracking-tight">
-                  {sector.emoji} {sector.name}
+                  {sector.name}
                 </span>
                 <span className="text-sm font-black text-[#111827]">
-                  {sector.sectorPresent ? sector.actualPct.toFixed(1) + "%" : "—"}
+                  {sector.pct.toFixed(1)}%
                 </span>
               </div>
               <div className="h-1.5 w-full bg-slate-100 rounded-full mb-3 overflow-hidden">
                 <div
                   className="h-full bg-blue-400 rounded-full transition-all duration-700"
-                  style={{ width: `${Math.min((sector.actualPct / BAR_SCALE) * 100, 100)}%` }}
+                  style={{ width: `${Math.min((sector.pct / BAR_SCALE) * 100, 100)}%` }}
                 />
               </div>
               <div className="space-y-1.5 pl-1">
                 {sector.tickers.map((t) => (
                   <div key={t.ticker} className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-slate-700">
-                      {t.ticker}
-                      {t.desc && (
-                        <span className="font-normal text-slate-400 ml-1">— {t.desc}</span>
-                      )}
-                    </span>
-                    <span className={`font-bold w-10 text-right tabular-nums ${t.inPortfolio ? "text-slate-600" : "text-slate-300"}`}>
-                      {t.inPortfolio ? t.actualPct.toFixed(1) + "%" : "—"}
+                    <span className="font-bold text-slate-700">{t.ticker}</span>
+                    <span className="font-bold w-10 text-right tabular-nums text-slate-600">
+                      {t.pct.toFixed(1)}%
                     </span>
                   </div>
                 ))}
@@ -334,20 +314,27 @@ export function TickerAllocation({ allAssets, loading }: Props) {
   const stocksTotalPct = stocks.reduce((acc, a) => acc + (a.portfolioPercent || 0), 0);
 
   const tickerPct: Record<string, number> = {};
-  const tickerPresent = new Set<string>();
   stocks.forEach((a) => {
     const key = normalizeTicker(a.ticker);
-    tickerPresent.add(key);
     const pct = stocksTotalPct > 0 ? ((a.portfolioPercent || 0) / stocksTotalPct) * 100 : 0;
     tickerPct[key] = (tickerPct[key] || 0) + pct;
   });
+
+  // All portfolio tickers sorted by %
+  const allPortfolioTickers = Object.entries(tickerPct)
+    .map(([ticker, pct]) => ({ ticker, pct }))
+    .sort((a, b) => b.pct - a.pct);
+
+  // Map of expected ticker → target for diff calculation
+  const expectedTickerMap: Record<string, number> = {};
+  EXPECTED_TICKERS.forEach((t) => { expectedTickerMap[t.ticker] = t.target; });
 
   if (loading) {
     return (
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 items-start">
         <div className="bg-slate-50 rounded-2xl h-96 animate-pulse" />
         <div className="space-y-2">
-          {[...Array(21)].map((_, i) => <div key={i} className="h-8 bg-slate-50 rounded-xl animate-pulse" />)}
+          {[...Array(10)].map((_, i) => <div key={i} className="h-8 bg-slate-50 rounded-xl animate-pulse" />)}
         </div>
       </div>
     );
@@ -408,7 +395,9 @@ export function TickerAllocation({ allAssets, loading }: Props) {
                 >
                   TOTAL
                 </td>
-                <td className="px-3 py-3 text-right font-black text-purple-600">100%</td>
+                <td className="px-3 py-3 text-right font-black text-purple-600">
+                  {EXPECTED_SECTORS.reduce((acc, s) => acc + s.target, 0)}%
+                </td>
                 <td colSpan={2} />
               </tr>
             </tbody>
@@ -422,40 +411,39 @@ export function TickerAllocation({ allAssets, loading }: Props) {
           Actual
         </h3>
         <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-3">
-          {EXPECTED_TICKERS.map((t) => {
-            const pct = tickerPct[t.ticker] || 0;
-            const diff = pct - t.target;
+          {allPortfolioTickers.map((t) => {
+            const target = expectedTickerMap[t.ticker];
+            const diff = target !== undefined ? t.pct - target : null;
             const diffColor =
-              Math.abs(diff) < 0.5
-                ? "text-slate-400"
-                : diff > 0
-                ? "text-green-600"
-                : "text-red-500";
+              diff === null ? "text-slate-300"
+              : Math.abs(diff) < 0.5 ? "text-slate-400"
+              : diff > 0 ? "text-green-600"
+              : "text-red-500";
             const barColor =
-              Math.abs(diff) < 0.5
-                ? "bg-blue-400"
-                : diff > 0
-                ? "bg-green-500"
-                : "bg-red-400";
+              diff === null ? "bg-blue-400"
+              : Math.abs(diff) < 0.5 ? "bg-blue-400"
+              : diff > 0 ? "bg-green-500"
+              : "bg-red-400";
 
             return (
               <div key={t.ticker}>
                 <div className="flex justify-between items-center mb-1">
                   <span className="text-sm font-extrabold text-[#111827]">{t.ticker}</span>
                   <div className="flex items-center gap-2">
-                    <span className={`text-[10px] font-bold tabular-nums ${diffColor}`}>
-                      {diff > 0 ? "+" : ""}
-                      {diff.toFixed(1)}%
-                    </span>
+                    {diff !== null && (
+                      <span className={`text-[10px] font-bold tabular-nums ${diffColor}`}>
+                        {diff > 0 ? "+" : ""}{diff.toFixed(1)}%
+                      </span>
+                    )}
                     <span className="text-sm font-black text-[#111827] tabular-nums w-12 text-right">
-                      {tickerPresent.has(t.ticker) ? pct.toFixed(1) + "%" : "—"}
+                      {t.pct.toFixed(1)}%
                     </span>
                   </div>
                 </div>
                 <div className="h-1.5 w-full bg-slate-50 rounded-full overflow-hidden border border-slate-100/50">
                   <div
                     className={`h-full rounded-full transition-all duration-700 ${barColor}`}
-                    style={{ width: `${Math.min((pct / BAR_SCALE) * 100, 100)}%` }}
+                    style={{ width: `${Math.min((t.pct / BAR_SCALE) * 100, 100)}%` }}
                   />
                 </div>
               </div>
@@ -463,10 +451,10 @@ export function TickerAllocation({ allAssets, loading }: Props) {
           })}
           <div className="pt-2 border-t border-slate-100 flex justify-between items-center">
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-              Total tracked
+              Total
             </span>
             <span className="text-sm font-black text-[#111827] tabular-nums">
-              {EXPECTED_TICKERS.reduce((acc, t) => acc + (tickerPct[t.ticker] || 0), 0).toFixed(1)}%
+              {allPortfolioTickers.reduce((acc, t) => acc + t.pct, 0).toFixed(1)}%
             </span>
           </div>
         </div>
