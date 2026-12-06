@@ -61,6 +61,7 @@ export function PortfolioDashboard({
   const [error, setError] = useState<string | undefined>(initialError);
   const [fetchTime, setFetchTime] = useState<string | undefined>(initialFetchTime);
   const [eurUsdRate, setEurUsdRate] = useState<number>(initialEurUsdRate);
+  const [headerCollapsed, setHeaderCollapsed] = useState(false);
 
   const safeNum = (v: unknown, fallback = 0): number =>
     typeof v === "number" && isFinite(v) ? v : fallback;
@@ -212,25 +213,32 @@ return (
     {/* Header Bar */}
     <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-100 px-4 md:px-8 py-3 md:py-4 flex items-center justify-between">
       <div className="flex items-center gap-2 md:gap-4">
-        <div className="bg-purple-600 p-2 md:p-2.5 rounded-lg shadow-sm">
+        <button
+          onClick={() => setHeaderCollapsed(!headerCollapsed)}
+          className="bg-purple-600 p-2 md:p-2.5 rounded-lg shadow-sm hover:bg-purple-700 transition-colors"
+          title={headerCollapsed ? "Развернуть" : "Свернуть"}
+        >
           <TrendingUp size={18} className="text-white md:w-[20px] md:h-[20px]" />
-        </div>
-        <h1 className="text-lg md:text-xl font-extrabold tracking-tighter text-[#111827]">Rocket <span className="text-purple-600">Portfolio</span></h1>
+        </button>
+        {!headerCollapsed && (
+          <h1 className="text-lg md:text-xl font-extrabold tracking-tighter text-[#111827]">Rocket <span className="text-purple-600">Portfolio</span></h1>
+        )}
       </div>
       <div className="flex items-center gap-2 md:gap-4">
         {error && (
-           <span className="hidden sm:inline-block text-[10px] md:text-xs font-bold text-red-500 bg-red-50 px-3 py-1.5 rounded-full border border-red-100 animate-pulse">
-             {error}
+           <span className={`text-[10px] md:text-xs font-bold text-red-500 bg-red-50 px-3 py-1.5 rounded-full border border-red-100 animate-pulse ${headerCollapsed ? "" : "hidden sm:inline-block"}`}>
+             {headerCollapsed ? "!" : error}
            </span>
         )}
-        <Button 
-          variant="outline" 
-          onClick={handleRefresh} 
+        <Button
+          variant="outline"
+          onClick={handleRefresh}
           disabled={isRefreshing || assets.length === 0}
-          className="rounded-lg border-slate-200 text-[#111827] hover:bg-slate-50 hover:text-purple-600 hover:border-purple-200 transition-all font-extrabold h-9 md:h-10 text-[10px] md:text-xs px-3 md:px-5 shadow-sm"
+          className="rounded-lg border-slate-200 text-[#111827] hover:bg-slate-50 hover:text-purple-600 hover:border-purple-200 transition-all font-extrabold h-9 md:h-10 text-[10px] md:text-xs shadow-sm"
+          style={{ padding: headerCollapsed ? "0 10px" : undefined }}
         >
-          <RefreshCw className={`w-3.5 h-3.5 md:w-4 md:h-4 mr-1.5 md:mr-2 ${isRefreshing ? "animate-spin" : ""}`} />
-          {isRefreshing ? "Updating..." : "Refresh"}
+          <RefreshCw className={`w-3.5 h-3.5 md:w-4 md:h-4 ${!headerCollapsed ? "mr-1.5 md:mr-2" : ""} ${isRefreshing ? "animate-spin" : ""}`} />
+          {!headerCollapsed && (isRefreshing ? "Updating..." : "Refresh")}
         </Button>
       </div>
     </div>
@@ -389,17 +397,17 @@ return (
                 <thead>
                   <tr className="bg-slate-50/50">
                     <th className="sticky left-0 z-30 bg-slate-50/95 backdrop-blur-sm px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest pl-10 border-r border-slate-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]">Ticker</th>
+                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest min-w-[160px]">Sector</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Qty</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Purchase Price (EUR)</th>
-                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Purchase Price (USD)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Current Price (EUR)</th>
-                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Current Price (USD)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Market Value (EUR)</th>
+                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Total P&amp;L (EUR)</th>
+                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest">Description</th>
+                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Purchase Price (USD)</th>
+                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Current Price (USD)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Market Value (USD)</th>
-                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Total P&L (EUR)</th>
-                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Total P&L (USD)</th>
-                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest">Sector</th>
-                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest pr-10">Описание</th>
+                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right pr-10">Total P&amp;L (USD)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -420,47 +428,47 @@ return (
                             <span className="text-[10px] font-medium text-slate-400 tracking-wider uppercase">{asset.group}</span>
                           </div>
                         </td>
+                        <td className="px-4 py-6">
+                          <span className="text-xs font-bold text-slate-500 block tracking-tight whitespace-nowrap">
+                            {TICKER_SECTORS[asset.ticker.split(".")[0].split(":")[0].toUpperCase()] || asset.sector || "—"}
+                          </span>
+                        </td>
                         <td className="px-4 py-6 text-right">
                           <span className="text-sm font-extrabold text-[#111827] tabular-nums">{asset.shares.toLocaleString()}</span>
                         </td>
                         <td className="px-4 py-6 text-right font-mono text-xs text-slate-500 font-medium tabular-nums">
                           €{asset.avgPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                         </td>
-                        <td className="px-4 py-6 text-right font-mono text-xs text-[#111827] font-extrabold tabular-nums">
-                          ${avgPriceUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                        </td>
                         <td className="px-4 py-6 text-right font-mono text-xs text-slate-500 font-medium tabular-nums">
                           €{asset.currentPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                         </td>
-                        <td className="px-4 py-6 text-right font-mono text-xs text-[#111827] font-extrabold tabular-nums">
-                          ${asset.currentPriceUsd?.toLocaleString(undefined, { minimumFractionDigits: 2 }) || "-"}
-                        </td>
                         <td className="px-4 py-6 text-right">
                           <span className="text-base font-medium text-slate-500 tabular-nums">€{value.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-                        </td>
-                        <td className="px-4 py-6 text-right">
-                          <span className="text-base font-extrabold text-[#111827] tabular-nums">${valueUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                         </td>
                         <td className="px-4 py-6 text-right">
                           <div className={`text-sm font-medium flex flex-col items-end ${pnl >= 0 ? "text-green-600/80" : "text-red-500/80"}`}>
                             <span>{pnl >= 0 ? "+" : ""}€{Math.abs(pnl).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                           </div>
                         </td>
+                        <td className="px-4 py-6">
+                          <span className="text-xs text-slate-400 leading-relaxed block max-w-[320px]">
+                            {TICKER_DESCRIPTIONS[asset.ticker.split(".")[0].split(":")[0].toUpperCase()] || "—"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-6 text-right font-mono text-xs text-[#111827] font-extrabold tabular-nums">
+                          ${avgPriceUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                        </td>
+                        <td className="px-4 py-6 text-right font-mono text-xs text-[#111827] font-extrabold tabular-nums">
+                          ${asset.currentPriceUsd?.toLocaleString(undefined, { minimumFractionDigits: 2 }) || "-"}
+                        </td>
                         <td className="px-4 py-6 text-right">
+                          <span className="text-base font-extrabold text-[#111827] tabular-nums">${valueUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                        </td>
+                        <td className="px-4 py-6 text-right pr-10">
                           <div className={`text-sm font-extrabold flex flex-col items-end ${pnl >= 0 ? "text-green-600" : "text-red-500"}`}>
                             <span>{pnl >= 0 ? "+" : ""}${Math.abs(pnlUsd).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                             <span className="text-[11px] opacity-80 mt-1">{pnl >= 0 ? "+" : ""}{pnlPerc.toFixed(1)}%</span>
                           </div>
-                        </td>
-                        <td className="px-4 py-6">
-                          <span className="text-xs font-bold text-slate-500 block tracking-tight whitespace-nowrap">
-                            {TICKER_SECTORS[asset.ticker.split(".")[0].split(":")[0].toUpperCase()] || asset.sector || "—"}
-                          </span>
-                        </td>
-                        <td className="px-4 py-6 pr-10">
-                          <span className="text-xs text-slate-400 leading-relaxed block max-w-[320px]">
-                            {TICKER_DESCRIPTIONS[asset.ticker.split(".")[0].split(":")[0].toUpperCase()] || "—"}
-                          </span>
                         </td>
                       </tr>
                     );
