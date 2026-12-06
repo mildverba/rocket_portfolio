@@ -472,6 +472,7 @@ return (
                         <td className="px-4 py-6 text-right">
                           <div className={`text-sm font-medium flex flex-col items-end ${pnl >= 0 ? "text-green-600/80" : "text-red-500/80"}`}>
                             <span>{pnl >= 0 ? "+" : ""}€{Math.abs(pnl).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                            <span className="text-[11px] opacity-80 mt-1">{pnl >= 0 ? "+" : ""}{pnlPerc.toFixed(1)}%</span>
                           </div>
                         </td>
                         <td className="px-4 py-6">
