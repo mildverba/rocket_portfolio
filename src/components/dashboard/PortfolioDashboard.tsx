@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { RefreshCw, TrendingUp, TrendingDown, Layers, Briefcase, FileSpreadsheet, PieChart, BarChart3, LineChart as LineChartIcon } from "lucide-react";
+import { RefreshCw, TrendingUp, TrendingDown, Layers, Briefcase, FileSpreadsheet, PieChart, BarChart3, LineChart as LineChartIcon, Menu, LayoutDashboard } from "lucide-react";
 import { Asset } from "@/lib/types";
 import { SectorAllocation, TickerAllocation, TICKER_SECTORS } from "./AllocationAnalysis";
 import { exportAssetsToExcel } from "@/lib/exportUtils";
@@ -56,12 +56,13 @@ export function PortfolioDashboard({
 }) {
   const [assets, setAssets] = useState<Asset[]>(initialAssets);
   const [activeTab, setActiveTab] = useState("stocks");
-  const [analyticsView, setAnalyticsView] = useState("sectors");
+  const [analyticsView, setAnalyticsView] = useState<"sectors" | "tickers">("sectors");
+  const [activePage, setActivePage] = useState<"dashboard" | "analytics" | "charts">("dashboard");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | undefined>(initialError);
   const [fetchTime, setFetchTime] = useState<string | undefined>(initialFetchTime);
   const [eurUsdRate, setEurUsdRate] = useState<number>(initialEurUsdRate);
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const safeNum = (v: unknown, fallback = 0): number =>
     typeof v === "number" && isFinite(v) ? v : fallback;
@@ -209,45 +210,74 @@ const renderCustomLegend = (props: any) => {
 */
 
 return (
-  <div className="min-h-screen bg-white text-[#111827] font-sans selection:bg-purple-100 antialiased tracking-tight">
-    {/* Header Bar */}
-    <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-100 px-4 md:px-8 py-3 md:py-4 flex items-center justify-between">
-      <div className="flex items-center gap-2 md:gap-4">
+  <div className="min-h-screen bg-white text-[#111827] font-sans selection:bg-purple-100 antialiased tracking-tight flex">
+
+    {/* ===== LEFT SIDEBAR ===== */}
+    <aside className={`${sidebarCollapsed ? "w-[60px]" : "w-[220px]"} transition-all duration-200 shrink-0 border-r border-slate-100 bg-white flex flex-col sticky top-0 h-screen z-40 overflow-hidden`}>
+      <div className={`flex items-center gap-3 px-3 py-4 border-b border-slate-100 ${sidebarCollapsed ? "justify-center" : ""}`}>
+        <div className="bg-purple-600 p-2 rounded-lg shadow-sm shrink-0">
+          <TrendingUp size={16} className="text-white" />
+        </div>
+        {!sidebarCollapsed && (
+          <span className="text-sm font-extrabold tracking-tighter text-[#111827] whitespace-nowrap">
+            Rocket <span className="text-purple-600">Portfolio</span>
+          </span>
+        )}
+      </div>
+      <nav className="flex-1 px-2 py-3 space-y-1">
+        {([
+          { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+          { id: "analytics", label: "Analytics", icon: PieChart },
+          { id: "charts",    label: "Charts",    icon: LineChartIcon },
+        ] as const).map((item) => (
+          <button
+            key={item.id}
+            onClick={() => setActivePage(item.id)}
+            title={sidebarCollapsed ? item.label : undefined}
+            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-all tracking-tight ${sidebarCollapsed ? "justify-center" : ""} ${activePage === item.id ? "bg-purple-50 text-purple-600" : "text-slate-400 hover:bg-slate-50 hover:text-slate-700"}`}
+          >
+            <item.icon className="w-4 h-4 shrink-0" />
+            {!sidebarCollapsed && item.label}
+          </button>
+        ))}
+      </nav>
+    </aside>
+
+    {/* ===== MAIN AREA ===== */}
+    <div className="flex-1 min-w-0 flex flex-col">
+
+      {/* Top bar */}
+      <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-100 px-4 md:px-6 py-3 flex items-center justify-between">
         <button
-          onClick={() => setHeaderCollapsed(!headerCollapsed)}
-          className="bg-purple-600 p-2 md:p-2.5 rounded-lg shadow-sm hover:bg-purple-700 transition-colors"
-          title={headerCollapsed ? "Развернуть" : "Свернуть"}
+          onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+          className="p-2 rounded-lg hover:bg-slate-100 transition-colors text-slate-500"
+          title={sidebarCollapsed ? "Развернуть меню" : "Свернуть меню"}
         >
-          <TrendingUp size={18} className="text-white md:w-[20px] md:h-[20px]" />
+          <Menu size={18} />
         </button>
-        {!headerCollapsed && (
-          <h1 className="text-lg md:text-xl font-extrabold tracking-tighter text-[#111827]">Rocket <span className="text-purple-600">Portfolio</span></h1>
-        )}
+        <div className="flex items-center gap-2 md:gap-4">
+          {error && (
+            <span className="hidden sm:inline-block text-[10px] md:text-xs font-bold text-red-500 bg-red-50 px-3 py-1.5 rounded-full border border-red-100 animate-pulse">
+              {error}
+            </span>
+          )}
+          <Button
+            variant="outline"
+            onClick={handleRefresh}
+            disabled={isRefreshing || assets.length === 0}
+            className="rounded-lg border-slate-200 text-[#111827] hover:bg-slate-50 hover:text-purple-600 hover:border-purple-200 transition-all font-extrabold h-9 md:h-10 text-[10px] md:text-xs px-3 md:px-5 shadow-sm"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 md:w-4 md:h-4 mr-1.5 md:mr-2 ${isRefreshing ? "animate-spin" : ""}`} />
+            {isRefreshing ? "Updating..." : "Refresh"}
+          </Button>
+        </div>
       </div>
-      <div className="flex items-center gap-2 md:gap-4">
-        {error && (
-           <span className={`text-[10px] md:text-xs font-bold text-red-500 bg-red-50 px-3 py-1.5 rounded-full border border-red-100 animate-pulse ${headerCollapsed ? "" : "hidden sm:inline-block"}`}>
-             {headerCollapsed ? "!" : error}
-           </span>
-        )}
-        <Button
-          variant="outline"
-          onClick={handleRefresh}
-          disabled={isRefreshing || assets.length === 0}
-          className="rounded-lg border-slate-200 text-[#111827] hover:bg-slate-50 hover:text-purple-600 hover:border-purple-200 transition-all font-extrabold h-9 md:h-10 text-[10px] md:text-xs shadow-sm"
-          style={{ padding: headerCollapsed ? "0 10px" : undefined }}
-        >
-          <RefreshCw className={`w-3.5 h-3.5 md:w-4 md:h-4 ${!headerCollapsed ? "mr-1.5 md:mr-2" : ""} ${isRefreshing ? "animate-spin" : ""}`} />
-          {!headerCollapsed && (isRefreshing ? "Updating..." : "Refresh")}
-        </Button>
-      </div>
-    </div>
 
       <div className="p-4 md:p-8 space-y-6 md:space-y-10 flex flex-col">
-      
-      {activeTab !== "analytics" && (
+
+      {/* ——— DASHBOARD ——— */}
+      {activePage === "dashboard" && (
         <>
-        {/* UPPER SECTION (Responsive grid) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:min-h-[300px]">
         
         {/* Summary Card */}
@@ -342,10 +372,8 @@ return (
         </Card>
 
       </div>
-      </>
-      )}
 
-      {/* LOWER SECTION (Inventory Table Refinements) */}
+      {/* Stocks / Crypto table */}
       <div className="bg-white shadow-2xl border border-slate-100 rounded-2xl flex flex-col overflow-visible">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col">
           <CardHeader className="px-5 md:px-8 py-6 md:py-8 border-b border-slate-50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -358,24 +386,20 @@ return (
                 <TabsTrigger value="crypto" className="text-[10px] md:text-sm font-extrabold px-3 md:px-6 data-active:bg-white data-active:text-purple-600 data-active:shadow-sm rounded-lg transition-all tracking-tight">
                   Crypto
                 </TabsTrigger>
-                <TabsTrigger value="analytics" className="text-[10px] md:text-sm font-extrabold px-3 md:px-6 data-active:bg-white data-active:text-purple-600 data-active:shadow-sm rounded-lg transition-all tracking-tight">
-                  Analytics
-                </TabsTrigger>
               </TabsList>
-
             </div>
             <div className="flex items-center gap-3">
-                <div className="flex flex-col items-end gap-1">
-                  <div className="flex items-center gap-2 text-[10px] md:text-[11px] font-extrabold text-slate-400 uppercase tracking-[0.2em] leading-none">
-                    <span className="w-1.5 md:w-2 h-1.5 md:h-2 rounded-full bg-green-500 animate-pulse" />
-                    Live Sync
-                  </div>
-                  {fetchTime && (
-                    <span className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">
-                      Sheet: {fetchTime}
-                    </span>
-                  )}
+              <div className="flex flex-col items-end gap-1">
+                <div className="flex items-center gap-2 text-[10px] md:text-[11px] font-extrabold text-slate-400 uppercase tracking-[0.2em] leading-none">
+                  <span className="w-1.5 md:w-2 h-1.5 md:h-2 rounded-full bg-green-500 animate-pulse" />
+                  Live Sync
                 </div>
+                {fetchTime && (
+                  <span className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">
+                    Sheet: {fetchTime}
+                  </span>
+                )}
+              </div>
             </div>
           </CardHeader>
 
@@ -397,9 +421,9 @@ return (
                 <thead>
                   <tr className="bg-slate-50/50">
                     <th className="sticky left-0 z-30 bg-slate-50/95 backdrop-blur-sm px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest pl-10 border-r border-slate-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]">Ticker</th>
-                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest min-w-[160px]">Sector</th>
+                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest w-40">Sector</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Qty</th>
-                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Purchase Price (EUR)</th>
+                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right w-40">Purchase Price (EUR)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Current Price (EUR)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Market Value (EUR)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Total P&amp;L (EUR)</th>
@@ -579,48 +603,64 @@ return (
             </div>
           </TabsContent>
 
-          <TabsContent value="analytics" className="m-0 p-0 overflow-visible bg-slate-50/10 rounded-b-2xl">
-            <div className="flex min-h-[600px]">
-              {/* Left sidebar nav */}
-              <div className="w-48 shrink-0 border-r border-slate-100 py-5 px-3 space-y-1">
-                {([
-                  { id: "sectors", label: "Сектора", icon: PieChart },
-                  { id: "tickers", label: "По каждой акции", icon: BarChart3 },
-                  { id: "charts", label: "Charts", icon: LineChartIcon },
-                ] as const).map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => setAnalyticsView(item.id)}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-all tracking-tight text-left ${
-                      analyticsView === item.id
-                        ? "bg-purple-50 text-purple-600"
-                        : "text-slate-400 hover:bg-slate-50 hover:text-slate-700"
-                    }`}
-                  >
-                    <item.icon className="w-4 h-4 shrink-0" />
-                    {item.label}
-                  </button>
-                ))}
-              </div>
+        </Tabs>
+      </div>
+      </>
+      )}
 
-              {/* Content area — full remaining width */}
-              <div className="flex-1 min-w-0 p-4 md:p-6 lg:p-8">
-                {analyticsView === "sectors" && (
-                  <div className="bg-white min-h-[400px] rounded-3xl p-6 lg:p-8 shadow-sm border border-slate-100">
-                    <SectorAllocation allAssets={[...stocks, ...crypto]} />
-                  </div>
-                )}
-                {analyticsView === "tickers" && (
-                  <div className="bg-white min-h-[400px] rounded-3xl p-6 lg:p-8 shadow-sm border border-slate-100">
-                    <TickerAllocation allAssets={[...stocks, ...crypto]} />
-                  </div>
-                )}
-                
-                {analyticsView === "charts" && (
-                  <div className="bg-white min-h-[400px] rounded-3xl p-6 lg:p-8 shadow-sm border border-slate-100 flex flex-col space-y-6">
-                    <div>
-                      <h2 className="text-xl md:text-2xl font-black text-[#111827] tracking-tighter">Market <span className="text-purple-600">Charts</span></h2>
-                      <p className="text-sm text-slate-500 font-bold tracking-tight">Real-time charting and technical analysis</p>
+      {/* ——— ANALYTICS ——— */}
+      {activePage === "analytics" && (
+        <div className="bg-white shadow-2xl border border-slate-100 rounded-2xl flex flex-col overflow-visible">
+          <div className="flex min-h-[600px]">
+            <div className="w-48 shrink-0 border-r border-slate-100 py-5 px-3 space-y-1">
+              {([
+                { id: "sectors", label: "Сектора",         icon: PieChart },
+                { id: "tickers", label: "По каждой акции", icon: BarChart3 },
+              ] as const).map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => setAnalyticsView(item.id)}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-all tracking-tight text-left ${analyticsView === item.id ? "bg-purple-50 text-purple-600" : "text-slate-400 hover:bg-slate-50 hover:text-slate-700"}`}
+                >
+                  <item.icon className="w-4 h-4 shrink-0" />
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex-1 min-w-0 p-4 md:p-6 lg:p-8">
+              {analyticsView === "sectors" && (
+                <div className="bg-white min-h-[400px] rounded-3xl p-6 lg:p-8 shadow-sm border border-slate-100">
+                  <SectorAllocation allAssets={[...stocks, ...crypto]} />
+                </div>
+              )}
+              {analyticsView === "tickers" && (
+                <div className="bg-white min-h-[400px] rounded-3xl p-6 lg:p-8 shadow-sm border border-slate-100">
+                  <TickerAllocation allAssets={[...stocks, ...crypto]} />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ——— CHARTS ——— */}
+      {activePage === "charts" && (
+        <div className="bg-white min-h-[400px] rounded-3xl p-6 lg:p-8 shadow-sm border border-slate-100 flex flex-col space-y-6">
+          <div>
+            <h2 className="text-xl md:text-2xl font-black text-[#111827] tracking-tighter">Market <span className="text-purple-600">Charts</span></h2>
+            <p className="text-sm text-slate-500 font-bold tracking-tight">Real-time charting and technical analysis</p>
+          </div>
+          {/* charts content block placeholder — replaced below */}
+          {(true) && (<>
+                    <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6">
+                      <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight">
+                        WRESBAL <span className="font-bold text-amber-700">(bank reserves)</span>
+                      </h3>
+                      <p className="mt-3 text-sm font-extrabold text-amber-900 tracking-tight">Главные сигналы:</p>
+                      <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
+                        <li>устойчиво выше ~$3.1–3.2 трлн</li>
+                        <li>и растёт 2–4 недели подряд</li>
+                      </ol>
                     </div>
                     <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6">
                       <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight">
@@ -714,14 +754,11 @@ return (
                         overlays={[{ symbol: "FRED:SOFR", color: "#EAB308" }]}
                       />
                     </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </TabsContent>
-        </Tabs>
-      </div>
+          </>)}
+        </div>
+      )}
 
+      </div>
     </div>
 
     <style jsx global>{`
@@ -742,3 +779,4 @@ return (
   </div>
 );
 }
+
