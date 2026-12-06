@@ -421,13 +421,13 @@ return (
                 <thead>
                   <tr className="bg-slate-50/50">
                     <th className="sticky left-0 z-30 bg-slate-50/95 backdrop-blur-sm px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest pl-10 border-r border-slate-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]">Ticker</th>
-                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest w-40">Sector</th>
+                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest w-28">Sector</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Qty</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right w-40">Purchase Price (EUR)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Current Price (EUR)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Market Value (EUR)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Total P&amp;L (EUR)</th>
-                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest">Description</th>
+                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest w-80">Description</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Purchase Price (USD)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Current Price (USD)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Market Value (USD)</th>
@@ -453,7 +453,7 @@ return (
                           </div>
                         </td>
                         <td className="px-4 py-6">
-                          <span className="text-xs font-bold text-slate-500 block tracking-tight whitespace-nowrap">
+                          <span className="text-xs font-bold text-slate-500 block tracking-tight leading-snug">
                             {TICKER_SECTORS[asset.ticker.split(".")[0].split(":")[0].toUpperCase()] || asset.sector || "—"}
                           </span>
                         </td>
@@ -475,7 +475,7 @@ return (
                           </div>
                         </td>
                         <td className="px-4 py-6">
-                          <span className="text-xs text-slate-400 leading-relaxed block max-w-[320px]">
+                          <span className="text-xs text-slate-400 leading-relaxed block max-w-[380px]">
                             {TICKER_DESCRIPTIONS[asset.ticker.split(".")[0].split(":")[0].toUpperCase()] || "—"}
                           </span>
                         </td>
