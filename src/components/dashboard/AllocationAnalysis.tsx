@@ -2,6 +2,33 @@
 
 import { Asset } from "@/lib/types";
 
+export const TICKER_SECTORS: Record<string, string> = {
+  IWDA: "Пенсионное ядро",
+  EMIM: "Пенсионное ядро",
+  AMZN: "Технологии",
+  VTEX: "Технологии",
+  PLTR: "Технологии",
+  OSPN: "Технологии",
+  NVDA: "Технологии",
+  SEC0: "Технологии",
+  IEVD: "Технологии",
+  COPX: "Металлы",
+  SILG: "Металлы",
+  ISLNL: "Металлы",
+  SU: "Энергетика и инфраструктура",
+  VST: "Энергетика и инфраструктура",
+  CBUX: "Энергетика и инфраструктура",
+  XE: "Энергетика и инфраструктура",
+  URNU: "Энергетика и инфраструктура",
+  VIST: "Энергетика и инфраструктура",
+  BMNR: "Криптоактивы",
+  BTDR: "Криптоактивы",
+  SPYD: "Дивидендные акции и облигации",
+  AGGH: "Дивидендные акции и облигации",
+  IBTE: "Дивидендные акции и облигации",
+  SOFI: "Финтех",
+};
+
 const EXPECTED_SECTORS = [
   {
     emoji: "🌍",
@@ -180,7 +207,7 @@ export function SectorAllocation({ allAssets, loading }: Props) {
     const key = normalizeTicker(a.ticker);
     const pct = stocksTotalPct > 0 ? ((a.portfolioPercent || 0) / stocksTotalPct) * 100 : 0;
     tickerPct[key] = (tickerPct[key] || 0) + pct;
-    tickerSector[key] = a.sector?.trim() || "Other";
+    tickerSector[key] = TICKER_SECTORS[key] || a.sector?.trim() || "Other";
   });
 
   // Actual sectors — built from real portfolio data, not from EXPECTED_SECTORS

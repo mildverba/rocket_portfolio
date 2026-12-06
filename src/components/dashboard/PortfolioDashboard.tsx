@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RefreshCw, TrendingUp, TrendingDown, Layers, Briefcase, FileSpreadsheet, PieChart, BarChart3, LineChart as LineChartIcon } from "lucide-react";
 import { Asset } from "@/lib/types";
-import { SectorAllocation, TickerAllocation } from "./AllocationAnalysis";
+import { SectorAllocation, TickerAllocation, TICKER_SECTORS } from "./AllocationAnalysis";
 import { exportAssetsToExcel } from "@/lib/exportUtils";
 import { TradingViewChart } from "./TradingViewChart";
 import { MmfWidget } from "./MmfWidget";
@@ -14,33 +14,31 @@ import { MmfWidget } from "./MmfWidget";
 const CRYPTO_COLORS = ["#A855F7", "#fbbf24", "#94a3b8"];
 
 const TICKER_DESCRIPTIONS: Record<string, string> = {
-  // Core ETF
-  IWDA: "iShares Core MSCI World — ETF на акции развитых рынков мира (США, Европа, Япония, Австралия). Охватывает более 1 600 компаний. Основа портфеля.",
-  EMIM: "iShares Core MSCI EM IMI — ETF на акции развивающихся рынков (Китай, Индия, Тайвань, Бразилия, ЮАР). Дополняет IWDA экспозицией на EM.",
-  // Technology / Growth / Fintech
-  AMZN: "Amazon.com — крупнейший в мире маркетплейс и облачная платформа AWS. Лидер в e-commerce, облачных вычислениях и AI-сервисах.",
-  GEN: "Gen Digital (Norton, Avast, LifeLock) — кибербезопасность для потребителей: антивирусы, VPN, мониторинг утечек данных. Стабильный cash-flow бизнес.",
-  PLTR: "Palantir Technologies — платформы для анализа данных и AI для правительства и бизнеса (Gotham, Foundry, AIP). Прямая ставка на AI-программное обеспечение.",
-  SOFI: "SoFi Technologies — цифровой банк и финтех: студенческие и потребительские кредиты, инвестиции, страхование. Полноценный банковский лайсенс в США.",
-  IEVD: "iShares Electric Vehicles and Driving Technology ETF — экспозиция на производителей электромобилей, аккумуляторов и технологий автономного вождения.",
-  // AI Infra / Energy / Nuclear
-  VST: "Vistra Corp — крупнейший независимый генератор электроэнергии в США (газ, уголь, ядерная). Ключевой поставщик энергии для дата-центров и AI.",
-  URNU: "Sprott Uranium Miners UCITS ETF — широкая экспозиция на добытчиков урана по всему миру (Cameco, Kazatomprom и др.). Ставка на рост ядерной энергетики.",
-  CBUX: "iShares Global Infrastructure UCITS ETF — электросети, трубопроводы, аэропорты, транспортные компании по всему миру. Диверсификация в реальные активы.",
-  XE: "NuScale Power / advanced nuclear — разработчик малых модульных реакторов (SMR). Спекулятивная ставка на следующее поколение атомной энергетики.",
-  VIST: "Vista Oil & Gas — аргентинская нефтегазовая компания с добычей в сланцевом бассейне Vaca Muerta. Быстрорастущий независимый производитель.",
-  SEC0: "iShares MSCI Global Semiconductors UCITS ETF — широкая экспозиция на мировую полупроводниковую отрасль: чипы, оборудование для производства, фабрики.",
-  // Commodities / Metals
-  COPX: "Global X Copper Miners ETF — акции ведущих мировых производителей меди. Долгосрочная ставка на дефицит металла при электрификации экономики.",
-  ISLNL: "iShares Physical Silver ETC — прямое владение физическим серебром в хранилищах. Защита от инфляции и игра на промышленном спросе на металл.",
-  SILG: "Xtrackers Physical Silver ETC — физическое серебро без кредитного плеча. Более левериджированная ставка на серебро через горнодобывающие компании.",
-  // Bonds + Cash-like
-  AGGH: "iShares Core Global Aggregate Bond UCITS ETF — глобальные государственные и корпоративные облигации. Диверсифицированный стабилизатор портфеля.",
-  IBTE: "iShares $ Treasury Bond 1-3yr UCITS ETF EUR Hedged — короткие казначейские облигации США с валютным хеджем к евро. Минимальный процентный риск.",
-  XEON: "Xtrackers EUR Overnight Rate Swap UCITS ETF — инструмент денежного рынка в евро (ставка ESTR). Аналог кэша с текущей доходностью overnight.",
-  // High-beta stocks
-  BMNR: "Bitmine Immersion Technologies — компания по майнингу криптовалюты с иммерсионным охлаждением. High-beta экспозиция, связанная с ценой Ethereum.",
-  BTDR: "Bitdeer Technologies — майнинг биткоина и AI-облачные вычисления на базе собственных дата-центров. Комбинация BTC-цикла и AI-инфраструктуры.",
+  IWDA: "iShares Core MSCI World. Крупные и средние компании развитых стран, включая Apple, NVIDIA, Microsoft и Amazon.",
+  EMIM: "iShares Core MSCI Emerging Markets IMI. Крупные, средние и мелкие компании развивающихся рынков, включая TSMC, Samsung Electronics, SK Hynix и Tencent.",
+  AMZN: "Amazon. Интернет-магазин и маркетплейс. Также продаёт рекламу и сдаёт вычислительные мощности через Amazon Web Services.",
+  VTEX: "VTEX. Даёт брендам программную платформу для запуска интернет-магазинов и маркетплейсов, помогает управлять заказами из разных каналов продаж.",
+  PLTR: "Palantir. ПО для работы с данными и внедрения ИИ в процессы компаний и госорганов.",
+  OSPN: "OneSpan. Защищённый вход, проверка личности и электронная подпись для банков и других организаций.",
+  NVDA: "NVIDIA. Разрабатывает ускорители и сетевое оборудование для дата-центров, а также программную платформу CUDA для работы с чипами.",
+  SEC0: "iShares MSCI Global Semiconductors. Компании, которые разрабатывают и производят чипы или оборудование для их выпуска. Среди крупнейших — TSMC, NVIDIA, Micron, Broadcom и AMD.",
+  IEVD: "iShares Electric Vehicles and Driving Technology. Автопроизводители, поставщики электроники, чипов и компонентов для транспорта. Среди крупных позиций — Emerson Electric, AMD, Texas Instruments, Tesla и NVIDIA.",
+  COPX: "Global X Copper Miners. Акции добытчиков меди, в том числе компаний, которые добывают несколько металлов. Среди крупнейших — BHP, Boliden, Teck Resources, Anglo American и Antofagasta.",
+  SILG: "Global X Silver Miners. Добытчики серебра и компании, которые финансируют добычу в обмен на долю будущей продукции. Среди крупнейших — Wheaton Precious Metals, Pan American Silver, Coeur Mining и Hecla Mining.",
+  ISLNL: "iShares Physical Silver ETC. Биржевой инструмент, обеспеченный серебряными слитками. Его стоимость следует за ценой серебра с учётом расходов. Внутри физический металл.",
+  SU: "Schneider Electric. Выпускает оборудование для распределения электричества и автоматизации зданий, производств и дата-центров.",
+  VST: "Vistra. Производит и продаёт электричество в США. Владеет, в частности, газовыми и атомными электростанциями.",
+  CBUX: "iShares Global Infrastructure. Электросети, коммунальные компании, железные дороги и трубопроводы. Среди крупнейших позиций — Union Pacific, NextEra Energy, Enbridge, Southern Company и Duke Energy.",
+  XE: "X‑Energy. Разрабатывает малый модульный ядерный реактор Xe‑100 и топливо TRISO‑X.",
+  URNU: "Global X Uranium. Урановые добытчики и компании из цепочки атомной энергетики. Среди крупнейших — Cameco, NexGen Energy, Kazatomprom, Oklo и Uranium Energy.",
+  VIST: "Vista Energy. Добывает нефть и газ, главным образом на месторождениях Вака-Муэрта в Аргентине.",
+  BMNR: "BitMine Immersion Technologies. Держит Ethereum на корпоративном балансе. Акция чувствительна к цене ETH и к тому, как компания финансирует его покупку.",
+  BTDR: "Bitdeer Technologies. Добывает биткоин, разрабатывает чипы для майнинга и развивает облачные вычисления для ИИ.",
+  SPYD: "State Street SPDR S&P U.S. Dividend Aristocrats. Дивидендные компании американского рынка. Фонд выплачивает дивиденды. Среди крупнейших позиций — Verizon, Realty Income и PepsiCo.",
+  AGGH: "iShares Core Global Aggregate Bond EUR Hedged. Государственные и корпоративные облигации инвестиционного уровня с валютным хеджированием к евро. Среди крупнейших эмитентов — Минфин США, правительства Японии и Китая, Fannie Mae и Freddie Mac.",
+  SOFI: "SoFi Technologies. Цифровой банк, который предлагает счета, кредиты и инвестиционные услуги. Также продаёт банковские и платёжные технологии другим компаниям.",
+  IBTE: "iShares $ Treasury Bond 1-3yr UCITS ETF EUR Hedged — короткие казначейские облигации США с валютным хеджем к евро.",
+  XEON: "Xtrackers EUR Overnight Rate Swap UCITS ETF — инструмент денежного рынка в евро (ставка ESTR).",
 };
 
 import { fetchPortfolioData } from "@/actions/sheets";
@@ -400,7 +398,7 @@ return (
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Market Value (USD)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Total P&L (EUR)</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest text-right">Total P&L (USD)</th>
-                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest">Company Name</th>
+                    <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest">Sector</th>
                     <th className="px-4 py-5 text-[10px] font-extrabold uppercase text-slate-400 tracking-widest pr-10">Описание</th>
                   </tr>
                 </thead>
@@ -455,7 +453,9 @@ return (
                           </div>
                         </td>
                         <td className="px-4 py-6">
-                          <span className="text-sm font-medium text-slate-500 block tracking-tight">{asset.name || asset.ticker}</span>
+                          <span className="text-xs font-bold text-slate-500 block tracking-tight whitespace-nowrap">
+                            {TICKER_SECTORS[asset.ticker.split(".")[0].split(":")[0].toUpperCase()] || asset.sector || "—"}
+                          </span>
                         </td>
                         <td className="px-4 py-6 pr-10">
                           <span className="text-xs text-slate-400 leading-relaxed block max-w-[320px]">
