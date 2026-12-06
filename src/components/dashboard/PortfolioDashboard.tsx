@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { RefreshCw, TrendingUp, TrendingDown, Layers, Briefcase, FileSpreadsheet } from "lucide-react";
+import { RefreshCw, TrendingUp, TrendingDown, Layers, Briefcase, FileSpreadsheet, PieChart, BarChart3, LineChart as LineChartIcon } from "lucide-react";
 import { Asset } from "@/lib/types";
 import { SectorAllocation, TickerAllocation } from "./AllocationAnalysis";
 import { exportAssetsToExcel } from "@/lib/exportUtils";
@@ -58,6 +58,7 @@ export function PortfolioDashboard({
 }) {
   const [assets, setAssets] = useState<Asset[]>(initialAssets);
   const [activeTab, setActiveTab] = useState("stocks");
+  const [analyticsView, setAnalyticsView] = useState("sectors");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | undefined>(initialError);
   const [fetchTime, setFetchTime] = useState<string | undefined>(initialFetchTime);
@@ -571,130 +572,143 @@ return (
           </TabsContent>
 
           <TabsContent value="analytics" className="m-0 p-0 overflow-visible bg-slate-50/10 rounded-b-2xl">
-            <div className="p-4 md:p-6 lg:p-8">
-              <Tabs defaultValue="sectors" className="flex flex-col gap-4 md:gap-6">
-                <TabsList className="bg-slate-100/80 p-1 h-9 md:h-11 rounded-xl w-fit">
-                  <TabsTrigger value="sectors" className="text-[10px] md:text-sm font-extrabold px-3 md:px-6 data-[state=active]:bg-white data-[state=active]:text-purple-600 data-[state=active]:shadow-sm rounded-lg transition-all tracking-tight">
-                    Сектора портфеля
-                  </TabsTrigger>
-                  <TabsTrigger value="tickers" className="text-[10px] md:text-sm font-extrabold px-3 md:px-6 data-[state=active]:bg-white data-[state=active]:text-purple-600 data-[state=active]:shadow-sm rounded-lg transition-all tracking-tight">
-                    По каждой акции
-                  </TabsTrigger>
-                  <TabsTrigger value="charts" className="text-[10px] md:text-sm font-extrabold px-3 md:px-6 data-[state=active]:bg-white data-[state=active]:text-purple-600 data-[state=active]:shadow-sm rounded-lg transition-all tracking-tight">
-                    Charts
-                  </TabsTrigger>
-                </TabsList>
+            <div className="flex min-h-[600px]">
+              {/* Left sidebar nav */}
+              <div className="w-48 shrink-0 border-r border-slate-100 py-5 px-3 space-y-1">
+                {([
+                  { id: "sectors", label: "Сектора", icon: PieChart },
+                  { id: "tickers", label: "По каждой акции", icon: BarChart3 },
+                  { id: "charts", label: "Charts", icon: LineChartIcon },
+                ] as const).map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => setAnalyticsView(item.id)}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-all tracking-tight text-left ${
+                      analyticsView === item.id
+                        ? "bg-purple-50 text-purple-600"
+                        : "text-slate-400 hover:bg-slate-50 hover:text-slate-700"
+                    }`}
+                  >
+                    <item.icon className="w-4 h-4 shrink-0" />
+                    {item.label}
+                  </button>
+                ))}
+              </div>
 
-                <TabsContent value="sectors" className="m-0 bg-white min-h-[400px] rounded-3xl p-6 lg:p-8 shadow-sm border border-slate-100">
-                  <SectorAllocation allAssets={[...stocks, ...crypto]} />
-                </TabsContent>
-
-                <TabsContent value="tickers" className="m-0 bg-white min-h-[400px] rounded-3xl p-6 lg:p-8 shadow-sm border border-slate-100">
-                  <TickerAllocation allAssets={[...stocks, ...crypto]} />
-                </TabsContent>
+              {/* Content area — full remaining width */}
+              <div className="flex-1 min-w-0 p-4 md:p-6 lg:p-8">
+                {analyticsView === "sectors" && (
+                  <div className="bg-white min-h-[400px] rounded-3xl p-6 lg:p-8 shadow-sm border border-slate-100">
+                    <SectorAllocation allAssets={[...stocks, ...crypto]} />
+                  </div>
+                )}
+                {analyticsView === "tickers" && (
+                  <div className="bg-white min-h-[400px] rounded-3xl p-6 lg:p-8 shadow-sm border border-slate-100">
+                    <TickerAllocation allAssets={[...stocks, ...crypto]} />
+                  </div>
+                )}
                 
-                <TabsContent value="charts" className="m-0 bg-white min-h-[400px] rounded-3xl p-6 lg:p-8 shadow-sm border border-slate-100 flex flex-col space-y-6">
-                  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                {analyticsView === "charts" && (
+                  <div className="bg-white min-h-[400px] rounded-3xl p-6 lg:p-8 shadow-sm border border-slate-100 flex flex-col space-y-6">
                     <div>
                       <h2 className="text-xl md:text-2xl font-black text-[#111827] tracking-tighter">Market <span className="text-purple-600">Charts</span></h2>
                       <p className="text-sm text-slate-500 font-bold tracking-tight">Real-time charting and technical analysis</p>
                     </div>
-                  </div>
-                  <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6">
-                    <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight">
-                      WRESBAL <span className="font-bold text-amber-700">(bank reserves)</span>
-                    </h3>
-                    <p className="mt-3 text-sm font-extrabold text-amber-900 tracking-tight">Главные сигналы:</p>
-                    <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
-                      <li>устойчиво выше ~$3.1–3.2 трлн</li>
-                      <li>и растёт 2–4 недели подряд</li>
-                    </ol>
-                  </div>
-                  <TradingViewChart symbol="WRESBAL" />
+                    <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6">
+                      <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight">
+                        WRESBAL <span className="font-bold text-amber-700">(bank reserves)</span>
+                      </h3>
+                      <p className="mt-3 text-sm font-extrabold text-amber-900 tracking-tight">Главные сигналы:</p>
+                      <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
+                        <li>устойчиво выше ~$3.1–3.2 трлн</li>
+                        <li>и растёт 2–4 недели подряд</li>
+                      </ol>
+                    </div>
+                    <TradingViewChart symbol="WRESBAL" />
 
-                  <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6 mt-8">
-                    <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight">
-                      Баланс TGA <span className="font-bold text-amber-700">(деньги возвращаются в банки)</span>
-                    </h3>
-                    <p className="mt-3 text-sm font-extrabold text-amber-900 tracking-tight">Главные сигналы:</p>
-                    <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
-                      <li>Падает (правительство тратит)</li>
-                      <li>Особенно резко (–100–300 млрд за месяц)</li>
-                    </ol>
-                  </div>
-                  <TradingViewChart symbol="FRED:WTREGEN" />
+                    <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6 mt-8">
+                      <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight">
+                        Баланс TGA <span className="font-bold text-amber-700">(деньги возвращаются в банки)</span>
+                      </h3>
+                      <p className="mt-3 text-sm font-extrabold text-amber-900 tracking-tight">Главные сигналы:</p>
+                      <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
+                        <li>Падает (правительство тратит)</li>
+                        <li>Особенно резко (–100–300 млрд за месяц)</li>
+                      </ol>
+                    </div>
+                    <TradingViewChart symbol="FRED:WTREGEN" />
 
-                  <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6 mt-8">
-                    <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight">
-                      Reverse Repo <span className="font-bold text-amber-700">(нет “черной дыры”, которая высасывает ликвидность)</span>
-                    </h3>
-                    <p className="mt-3 text-sm font-extrabold text-amber-900 tracking-tight">Главные сигналы:</p>
-                    <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
-                      <li>Падение (или уже у нуля)</li>
-                    </ol>
-                  </div>
-                  <TradingViewChart symbol="FRED:RRPONTSYD" />
+                    <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6 mt-8">
+                      <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight">
+                        Reverse Repo <span className="font-bold text-amber-700">(нет "черной дыры", которая высасывает ликвидность)</span>
+                      </h3>
+                      <p className="mt-3 text-sm font-extrabold text-amber-900 tracking-tight">Главные сигналы:</p>
+                      <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
+                        <li>Падение (или уже у нуля)</li>
+                      </ol>
+                    </div>
+                    <TradingViewChart symbol="FRED:RRPONTSYD" />
 
-                  <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6 mt-8">
-                    <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight">
-                      US10Y <span className="font-bold text-amber-700">(доходность 10-летних облигаций США)</span>
-                    </h3>
-                    <p className="mt-3 text-sm font-extrabold text-amber-900 tracking-tight">Главные сигналы:</p>
-                    <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
-                      <li>Плавное падение без резких скачков - идеально</li>
-                      <li>Резкое падение -&gt; кризис</li>
-                      <li>Резкий рост (длинные свечи)-&gt; плохо</li>
-                      <li>Плавный рост - норм.</li>
-                    </ol>
-                  </div>
-                  <TradingViewChart symbol="US10Y" />
-                  
-                  <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6 mt-8">
-                    <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight">
-                      US02Y <span className="font-bold text-amber-700">(доходность 2-летних облигаций США)</span>. US02Y ≈ ожидания рынка по ставке ФРС
-                    </h3>
-                    <p className="mt-3 text-sm font-extrabold text-amber-900 tracking-tight">Главные сигналы:</p>
-                    <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
-                      <li>Падает -&gt; рынок ждёт снижения ставок, финансовые условия смягчаются</li>
-                      <li>Растет -&gt; рынок ждёт ужесточения, ставки могут вырасти</li>
-                      <li>Резкие скачки -&gt; неопределённость</li>
-                      <li>Мощная связка с US10Y:
-                        <ul className="pl-6 mt-1 space-y-1 list-disc">
-                          <li>US02Y &gt; US10Y -&gt; Плохо. Рынок ждет рецессию.</li>
-                          <li>US02Y падает быстрее US10Y -&gt; ФРС скоро смягчает политику</li>
-                        </ul>
-                      </li>
-                    </ol>
-                    <div className="mt-4 space-y-1 text-xs font-bold text-amber-900/80 italic">
-                      <p>* US02Y = “что думает рынок о ФРС”</p>
-                      <p>* US10Y = “что происходит в экономике”</p>
+                    <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6 mt-8">
+                      <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight">
+                        US10Y <span className="font-bold text-amber-700">(доходность 10-летних облигаций США)</span>
+                      </h3>
+                      <p className="mt-3 text-sm font-extrabold text-amber-900 tracking-tight">Главные сигналы:</p>
+                      <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
+                        <li>Плавное падение без резких скачков - идеально</li>
+                        <li>Резкое падение -&gt; кризис</li>
+                        <li>Резкий рост (длинные свечи)-&gt; плохо</li>
+                        <li>Плавный рост - норм.</li>
+                      </ol>
+                    </div>
+                    <TradingViewChart symbol="US10Y" />
+
+                    <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6 mt-8">
+                      <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight">
+                        US02Y <span className="font-bold text-amber-700">(доходность 2-летних облигаций США)</span>. US02Y ≈ ожидания рынка по ставке ФРС
+                      </h3>
+                      <p className="mt-3 text-sm font-extrabold text-amber-900 tracking-tight">Главные сигналы:</p>
+                      <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
+                        <li>Падает -&gt; рынок ждёт снижения ставок, финансовые условия смягчаются</li>
+                        <li>Растет -&gt; рынок ждёт ужесточения, ставки могут вырасти</li>
+                        <li>Резкие скачки -&gt; неопределённость</li>
+                        <li>Мощная связка с US10Y:
+                          <ul className="pl-6 mt-1 space-y-1 list-disc">
+                            <li>US02Y &gt; US10Y -&gt; Плохо. Рынок ждет рецессию.</li>
+                            <li>US02Y падает быстрее US10Y -&gt; ФРС скоро смягчает политику</li>
+                          </ul>
+                        </li>
+                      </ol>
+                      <div className="mt-4 space-y-1 text-xs font-bold text-amber-900/80 italic">
+                        <p>* US02Y = "что думает рынок о ФРС"</p>
+                        <p>* US10Y = "что происходит в экономике"</p>
+                      </div>
+                    </div>
+                    <TradingViewChart symbol="US02Y" />
+                    <MmfWidget />
+
+                    <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6 mt-8">
+                      <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight leading-relaxed">
+                        <span className="text-amber-700">SOFR</span> = ставка, под которую банки/фонды занимают деньги overnight под залог Treasuries (цена краткосрочной ликвидности в системе)
+                        <br />
+                        <span className="text-amber-700">DFF</span> = Effective Federal Funds Rate (реальная overnight ставка между банками США, по которой банки занимают друг у друга резервы.)
+                      </h3>
+                      <p className="mt-4 text-sm font-extrabold text-amber-900 tracking-tight">Главные сигналы:</p>
+                      <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
+                        <li>SOFR ≈ DFF -&gt; норм (liquidity fine, repo market здоров, банки спокойно занимают деньги, хорошо для акций и крипты)</li>
+                        <li>SOFR сильно выше DFF -&gt; stress (проблемы с funding). Нехватка ликвидности. Repo stress</li>
+                        <li>SOFR/DFF НЕ говорит "покупай". Он говорит: "система здорова или трещит?"</li>
+                      </ol>
+                    </div>
+                    <div className="mt-8">
+                      <TradingViewChart
+                        symbol="FRED:DFF"
+                        overlays={[{ symbol: "FRED:SOFR", color: "#EAB308" }]}
+                      />
                     </div>
                   </div>
-                  <TradingViewChart symbol="US02Y" />
-                  <MmfWidget />
-
-                  <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6 mt-8">
-                    <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight leading-relaxed">
-                      <span className="text-amber-700">SOFR</span> = ставка, под которую банки/фонды занимают деньги overnight под залог Treasuries (цена краткосрочной ликвидности в системе)
-                      <br />
-                      <span className="text-amber-700">DFF</span> = Effective Federal Funds Rate (реальная overnight ставка между банками США, по которой банки занимают друг у друга резервы.)
-                    </h3>
-                    <p className="mt-4 text-sm font-extrabold text-amber-900 tracking-tight">Главные сигналы:</p>
-                    <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
-                      <li>SOFR ≈ DFF -&gt; норм (liquidity fine, repo market здоров, банки спокойно занимают деньги, хорошо для акций и крипты)</li>
-                      <li>SOFR сильно выше DFF -&gt; stress (проблемы с funding). Нехватка ликвидности. Repo stress</li>
-                      <li>SOFR/DFF НЕ говорит “покупай”. Он говорит: “система здорова или трещит?”</li>
-                    </ol>
-                  </div>
-
-                  <div className="mt-8">
-                    <TradingViewChart 
-                      symbol="FRED:DFF" 
-                      overlays={[{ symbol: "FRED:SOFR", color: "#EAB308" }]} 
-                    />
-                  </div>
-                </TabsContent>
-              </Tabs>
+                )}
+              </div>
             </div>
           </TabsContent>
         </Tabs>
