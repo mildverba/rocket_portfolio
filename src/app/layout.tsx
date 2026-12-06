@@ -12,9 +12,6 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-import { Sidebar } from "@/components/layout/sidebar";
-import { MobileNav } from "@/components/layout/MobileNav";
-
 export const metadata: Metadata = {
   title: "Rocket Portfolio",
   description: "Advanced Portfolio Tracker",
@@ -27,14 +24,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased flex h-screen bg-background text-foreground flex-col md:flex-row`}
-      >
-        <MobileNav />
-        <Sidebar />
-        <main className="flex-1 overflow-y-auto">
-          {children}
-        </main>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        {children}
       </body>
     </html>
   );
