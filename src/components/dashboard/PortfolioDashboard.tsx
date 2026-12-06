@@ -136,9 +136,14 @@ export function PortfolioDashboard({
 
   const totalInvested = assets.reduce((acc, curr) => acc + (curr.shares * curr.avgPrice), 0);
   const totalPnL = portfolioTotal - totalInvested;
-  
+
   const totalInvestedUsd = assets.reduce((acc, curr) => acc + (curr.shares * curr.avgPrice * getEurUsdRate(curr)), 0);
   const totalPnLUsd = portfolioTotalUsd - totalInvestedUsd;
+
+  const stocksInvested = stocks.reduce((acc, curr) => acc + (curr.shares * curr.avgPrice), 0);
+  const stocksInvestedUsd = stocks.reduce((acc, curr) => acc + (curr.shares * curr.avgPrice * getEurUsdRate(curr)), 0);
+  const cryptoInvested = crypto.reduce((acc, curr) => acc + (curr.shares * curr.avgPrice), 0);
+  const cryptoInvestedUsd = crypto.reduce((acc, curr) => acc + (curr.shares * curr.avgPrice * getEurUsdRate(curr)), 0);
 
   const totalPnLPercent = totalInvested > 0 ? (totalPnL / totalInvested) * 100 : 0;
   const pnlIsPositive = totalPnL >= 0;
@@ -316,11 +321,17 @@ return (
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Stocks</span>
                 <span className="text-sm md:text-base font-extrabold text-[#111827]">€{stocksTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                 <span className="text-xs md:text-sm font-medium text-slate-500">${stocksTotalUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mt-2">Вложено</span>
+                <span className="text-xs font-extrabold text-[#111827]">€{stocksInvested.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                <span className="text-[11px] font-medium text-slate-500">${stocksInvestedUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
               </div>
               <div className="flex flex-col gap-0.5">
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Crypto</span>
                 <span className="text-sm md:text-base font-extrabold text-[#111827]">€{cryptoTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                 <span className="text-xs md:text-sm font-medium text-slate-500">${cryptoTotalUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mt-2">Вложено</span>
+                <span className="text-xs font-extrabold text-[#111827]">€{cryptoInvested.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                <span className="text-[11px] font-medium text-slate-500">${cryptoInvestedUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
               </div>
             </div>
           </CardContent>
