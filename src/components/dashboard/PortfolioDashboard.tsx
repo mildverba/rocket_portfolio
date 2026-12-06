@@ -289,10 +289,10 @@ return (
             <div className="space-y-1">
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Current Value</p>
               <div className="flex flex-col gap-0.5">
-                <div className="text-xl md:text-2xl font-medium tracking-tighter text-slate-500">
+                <div className="text-3xl md:text-4xl font-extrabold tracking-tighter text-[#111827]">
                   €{portfolioTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
-                <div className="text-3xl md:text-4xl font-extrabold tracking-tighter text-[#111827]">
+                <div className="text-xl md:text-2xl font-medium tracking-tighter text-slate-500">
                   ${portfolioTotalUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
               </div>
@@ -303,10 +303,10 @@ return (
                 {pnlIsPositive ? "+" : " "}{totalPnLPercent.toFixed(2)}%
               </div>
               <div className="flex flex-col">
-                <span className={`text-[10px] md:text-xs font-medium ${pnlIsPositive ? "text-green-600/80" : "text-red-600/80"}`}>
+                <span className={`text-xs md:text-sm font-extrabold ${pnlIsPositive ? "text-green-700" : "text-red-700"}`}>
                   {pnlIsPositive ? "+" : "-"}€{Math.abs(totalPnL).toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </span>
-                <span className={`text-xs md:text-sm font-extrabold ${pnlIsPositive ? "text-green-700" : "text-red-700"}`}>
+                <span className={`text-[10px] md:text-xs font-medium ${pnlIsPositive ? "text-green-600/80" : "text-red-600/80"}`}>
                   {pnlIsPositive ? "+" : "-"}${Math.abs(totalPnLUsd).toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </span>
               </div>
@@ -314,13 +314,13 @@ return (
             <div className="grid grid-cols-2 gap-4 md:gap-6 pt-4 md:pt-5 border-t border-slate-50">
               <div className="flex flex-col gap-0.5">
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Stocks</span>
-                <span className="text-xs md:text-sm font-medium text-slate-500">€{stocksTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-                <span className="text-sm md:text-base font-extrabold text-[#111827]">${stocksTotalUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                <span className="text-sm md:text-base font-extrabold text-[#111827]">€{stocksTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                <span className="text-xs md:text-sm font-medium text-slate-500">${stocksTotalUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
               </div>
               <div className="flex flex-col gap-0.5">
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Crypto</span>
-                <span className="text-xs md:text-sm font-medium text-slate-500">€{cryptoTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-                <span className="text-sm md:text-base font-extrabold text-[#111827]">${cryptoTotalUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                <span className="text-sm md:text-base font-extrabold text-[#111827]">€{cryptoTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                <span className="text-xs md:text-sm font-medium text-slate-500">${cryptoTotalUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
               </div>
             </div>
           </CardContent>
