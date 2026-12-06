@@ -640,7 +640,7 @@ return (
 
                     <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6 mt-8">
                       <h3 className="text-sm md:text-base font-extrabold text-amber-900 tracking-tight">
-                        Reverse Repo <span className="font-bold text-amber-700">(нет "черной дыры", которая высасывает ликвидность)</span>
+                        Reverse Repo <span className="font-bold text-amber-700">(нет &quot;черной дыры&quot;, которая высасывает ликвидность)</span>
                       </h3>
                       <p className="mt-3 text-sm font-extrabold text-amber-900 tracking-tight">Главные сигналы:</p>
                       <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
@@ -680,8 +680,8 @@ return (
                         </li>
                       </ol>
                       <div className="mt-4 space-y-1 text-xs font-bold text-amber-900/80 italic">
-                        <p>* US02Y = "что думает рынок о ФРС"</p>
-                        <p>* US10Y = "что происходит в экономике"</p>
+                        <p>* US02Y = &quot;что думает рынок о ФРС&quot;</p>
+                        <p>* US10Y = &quot;что происходит в экономике&quot;</p>
                       </div>
                     </div>
                     <TradingViewChart symbol="US02Y" />
@@ -697,7 +697,7 @@ return (
                       <ol className="mt-2 space-y-1.5 list-decimal list-inside text-sm font-semibold text-amber-800 tracking-tight">
                         <li>SOFR ≈ DFF -&gt; норм (liquidity fine, repo market здоров, банки спокойно занимают деньги, хорошо для акций и крипты)</li>
                         <li>SOFR сильно выше DFF -&gt; stress (проблемы с funding). Нехватка ликвидности. Repo stress</li>
-                        <li>SOFR/DFF НЕ говорит "покупай". Он говорит: "система здорова или трещит?"</li>
+                        <li>SOFR/DFF НЕ говорит &quot;покупай&quot;. Он говорит: &quot;система здорова или трещит?&quot;</li>
                       </ol>
                     </div>
                     <div className="mt-8">

@@ -91,11 +91,6 @@ const EXPECTED_TICKERS = EXPECTED_SECTORS.flatMap((s) =>
 const BAR_SCALE = 35;
 const CRYPTO_BAR_SCALE = 40;
 
-const getValue = (asset: Asset) => {
-  const price = asset.currentPrice > 0 ? asset.currentPrice : asset.avgPrice;
-  return (asset.shares || 0) * (price || 0);
-};
-
 // Strip exchange suffix: "IWDA.L" → "IWDA", "XEON:XETR" → "XEON"
 const normalizeTicker = (ticker: string) => ticker.split(".")[0].split(":")[0].toUpperCase();
 
